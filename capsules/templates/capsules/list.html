@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>My Capsules</title>
+</head>
+
+<body>
+
+  <h1>My Capsules</h1>
+
+  <ul>
+    {% for capsule in capsules %}
+    <li>
+      {% if capsule.is_unlocked %}
+      {{ capsule.title }}
+      {% else %}
+      {{ capsule.title }} - Unlocks on {{ capsule.unlock_at }}
+      {% endif %}
+    </li>
+    {% empty %}
+    <li>You have no capsules yet.</li>
+    {% endfor %}
+  </ul>
+
+  <form method="post" action="{% url 'logout' %}">
+    {% csrf_token %}
+    <button type="submit">Logout</button>
+  </form>
+
+</body>
+
+</html>

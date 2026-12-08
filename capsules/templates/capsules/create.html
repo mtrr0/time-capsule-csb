@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+  <title>New Capsule</title>
+</head>
+
+<body>
+
+  <h1>Create a new capsule</h1>
+
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Save</button>
+  </form>
+
+  <a href="{% url 'list' %}">Back to my capsules</a>
+
+</body>
+
+</html>

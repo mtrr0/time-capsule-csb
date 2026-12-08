@@ -14,7 +14,7 @@
     {% for capsule in capsules %}
     <li>
       {% if capsule.is_unlocked %}
-      {{ capsule.title }}
+      <a href="{% url 'detail' capsule.id %}">{{ capsule.title }}</a>
       {% else %}
       {{ capsule.title }} - Unlocks on {{ capsule.unlock_at }}
       {% endif %}

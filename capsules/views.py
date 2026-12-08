@@ -1,5 +1,6 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from django.http import HttpResponseForbidden
 from .models import Capsule
 from .forms import CapsuleForm
 
@@ -25,3 +26,14 @@ def capsule_create(request):
         form = CapsuleForm()
 
     return render(request, 'capsules/create.html', {'form': form})
+
+@login_required
+def capsule_detail(request, capsule_id):
+    capsule = get_object_or_404(
+        Capsule, id=capsule_id, owner=request.user
+    )
+
+    if not capsule.is_unlocked():
+        return HttpResponseForbidden("This capsule is still locked.")
+
+    return render(request, 'capsules/detail.html', {'capsule': capsule})

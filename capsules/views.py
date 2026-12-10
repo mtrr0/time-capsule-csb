@@ -36,15 +36,14 @@ def capsule_create(request):
 
 @login_required
 def capsule_detail(request, capsule_id):
-    # FLAW 1: Broken Access Control (A01)
-    # No ownership or unlock date verification.
+    # FLAW 1: Broken Access Control; no ownership or unlock date verification.
     capsule = get_object_or_404(Capsule, id=capsule_id)
 
     # FIX 1: Check ownership and unlock date.
-    capsule = get_object_or_404(
-        Capsule, id=capsule_id, owner=request.user)
-    if not capsule.is_unlocked():
-        return HttpResponseForbidden("This capsule is still locked.")
+    # capsule = get_object_or_404(
+    #     Capsule, id=capsule_id, owner=request.user)
+    # if not capsule.is_unlocked():
+    #     return HttpResponseForbidden("This capsule is still locked.")
 
     return render(request, 'capsules/detail.html', {'capsule': capsule})
 

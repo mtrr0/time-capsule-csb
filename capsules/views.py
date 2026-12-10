@@ -3,14 +3,21 @@ from django.contrib.auth.decorators import login_required
 from django.http import HttpResponseForbidden
 from .models import Capsule
 from .forms import CapsuleForm
+from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth import login
 
 # Create your views here.
 
 @login_required
 def capsule_list(request):
     capsules = Capsule.objects.filter(owner=request.user)
-    return render(request, 'capsules/list.html', {'capsules': capsules})
 
+    q = request.GET.get('q')
+
+    if q:
+        capsules = capsules.filter(title__icontains=q)
+
+    return render(request, 'capsules/list.html', {'capsules': capsules})
 
 @login_required
 def capsule_create(request):
@@ -37,3 +44,16 @@ def capsule_detail(request, capsule_id):
         return HttpResponseForbidden("This capsule is still locked.")
 
     return render(request, 'capsules/detail.html', {'capsule': capsule})
+
+def register(request):
+    if request.method == 'POST':
+        form = UserCreationForm(request.POST)
+
+        if form.is_valid():
+            user = form.save()
+            login(request, user)
+            return redirect('list')
+    else:
+        form = UserCreationForm()
+
+    return render(request, 'registration/register.html', {'form': form})

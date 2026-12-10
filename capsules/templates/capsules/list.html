@@ -8,7 +8,13 @@
 <body>
 
   <h1>My Capsules</h1>
+
   <a href="{% url 'create' %}">New capsule</a>
+
+  <form method="get">
+    <input type="text" name="q" placeholder="Search my capsules">
+    <button type="submit">Search</button>
+  </form>
 
   <ul>
     {% for capsule in capsules %}

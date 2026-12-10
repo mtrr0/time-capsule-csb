@@ -90,19 +90,10 @@ AUTH_PASSWORD_VALIDATORS = []
 # FIX 4: Enable Django's built-in password validators.
 
 # AUTH_PASSWORD_VALIDATORS = [
-#     {
-#         'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator',
-#     },
-#     {
-#         'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',
-#     },
-#     {
-#         'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',
-#     },
-#     {
-#         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
-#     },
-# ]
+#     { 'NAME': 'django.contrib.auth.password_validation.UserAttributeSimilarityValidator', },
+#     { 'NAME': 'django.contrib.auth.password_validation.MinimumLengthValidator',},
+#     { 'NAME': 'django.contrib.auth.password_validation.CommonPasswordValidator',},
+#     {'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',},]
 
 
 # Internationalization
@@ -135,28 +126,11 @@ LOGOUT_REDIRECT_URL = '/accounts/login/'
 # LOGGING = {
 #     'version': 1,
 #     'disable_existing_loggers': False,
-#     'formatters': {
-#         'security_format': {
-#             'format': '{asctime} {levelname} {message}',
-#             'style': '{',
-#         },
-#     },
-#     'handlers': {
-#         'console': {
-#             'class': 'logging.StreamHandler',
-#             'formatter': 'security_format',
-#         },
-#         'file': {
-#             'class': 'logging.FileHandler',
-#             'filename': BASE_DIR / 'security.log',
-#             'formatter': 'security_format',
-#         },
-#     },
-#     'loggers': {
-#         'security': {
-#             'handlers': ['console', 'file'],
-#             'level': 'WARNING',
-#             'propagate': False,
+#     'formatters': { 'security_format': { 'format': '{asctime} {levelname} {message}',
+#             'style': '{',},},
+#     'handlers': { 'console': { 'class': 'logging.StreamHandler', 'formatter': 'security_format',},
+#         'file': { 'class': 'logging.FileHandler', 'filename': BASE_DIR / 'security.log', 'formatter': 'security_format', },},
+#     'loggers': { 'security': { 'handlers': ['console', 'file'], 'level': 'WARNING', 'propagate': False,
 #         },
 #     },
 # }

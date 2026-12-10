@@ -5,9 +5,11 @@ from .models import Capsule
 from .forms import CapsuleForm
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
-# FIX 3: Initialize Fernet encryption
+
 import os
 from cryptography.fernet import Fernet
+
+# fix 3: load the encryption key from the environment
 # fernet = Fernet(os.environ["CAPSULE_KEY"])
 
 # Create your views here.
@@ -16,15 +18,15 @@ from cryptography.fernet import Fernet
 def capsule_list(request):
     capsules = Capsule.objects.filter(owner=request.user)
 
-    q = request.GET.get('q')
+    search_title = request.GET.get('q')
 
-    if q:
-        #FLAW 2: Injection; user input is directly inserted into the SQL query.
-        query = f"SELECT * FROM capsules_capsule WHERE owner_id = {request.user.id} AND title LIKE '%{q}%'"
+    if search_title:
+        # flaw 2 The title entered in the search bar becomes part of the SQL query instead of being treated as data.
+        query = f"SELECT * FROM capsules_capsule WHERE owner_id = {request.user.id} AND title LIKE '%{search_title}%'"
         capsules = Capsule.objects.raw(query)
 
-        # FIX 2: Use Django ORM to safely handle user input.
-        # capsules = capsules.filter(title__icontains=q)
+        # fix 2: using the ORM which escapes the input so that the query doesnt change
+        # capsules = capsules.filter(title__icontains=search_title)
 
     return render(request, 'capsules/list.html', {'capsules': capsules})
 
@@ -34,16 +36,15 @@ def capsule_create(request):
         form = CapsuleForm(request.POST)
 
         if form.is_valid():
-            capsule = form.save(commit=False)
-            capsule.owner = request.user
+            new_capsule = form.save(commit=False)
+            new_capsule.owner = request.user
 
-            # FLAW 3: Cryptographic Failures (A02)
-            # The message is stored in plain text.
+            # flaw 3: even when a capsule is locked (later date) its private message can be read directly from the database.
 
-            # FIX 3: Encrypt the message before saving.
-            # capsule.message = fernet.encrypt(capsule.message.encode()).decode()
+            # fix 3 Encrypt the message before saving the capsule.
+            # new_capsule.message = fernet.encrypt(new_capsule.message.encode()).decode()
             
-            capsule.save()
+            new_capsule.save()
             return redirect('list')
     else:
         form = CapsuleForm()
@@ -52,16 +53,16 @@ def capsule_create(request):
 
 @login_required
 def capsule_detail(request, capsule_id):
-    # FLAW 1: Broken Access Control; no ownership or unlock date verification.
+    # flaw 1 Broken Access Control: knowing the ID of the capsule is enough to open it.
     capsule = get_object_or_404(Capsule, id=capsule_id)
 
-    # FIX 1: Check ownership and unlock date.
-    # capsule = get_object_or_404(
-    #     Capsule, id=capsule_id, owner=request.user)
+    # fix 1 making sure that the capsule belongs to the logged in user.
+    # capsule = get_object_or_404(Capsule, id=capsule_id, owner=request.user)
+    # even if the logged in user is the owner, the user should wait until the openning date
     # if not capsule.is_unlocked():
     #     return HttpResponseForbidden("This capsule is still locked.")
 
-    # FIX 3: Decrypt the message before displaying it.
+    # fix 3 the message is decrypted only after access checks
     # capsule.message = fernet.decrypt(capsule.message.encode()).decode()
 
     return render(request, 'capsules/detail.html', {'capsule': capsule})
@@ -69,21 +70,22 @@ def capsule_detail(request, capsule_id):
 
 def register(request):
     if request.method == 'POST':
-        form = UserCreationForm(request.POST)
+        registration_form = UserCreationForm(request.POST)
 
-        if form.is_valid():
-            user = form.save()
+        if registration_form.is_valid():
+            user = registration_form.save()
             login(request, user)
             return redirect('list')
     else:
-        form = UserCreationForm()
+        registration_form = UserCreationForm()
 
-    return render(request, 'registration/register.html', {'form': form})
+    return render(request, 'registration/register.html', {'form': registration_form})
 
 
-# FLAW 5: Security Logging and Monitoring Failures; failed login attempts are not explicitly logged.
+# flaw 5 there is no dedicated security log (for investigation purposes) if someone tries to log into another user's account
 
-# FIX 5: Record failed login attempts.
+# fix 5 is to keep track of failed logins, including the following information: the attempted username and the IP address, without recording the password.
+
 # import logging
 # from django.contrib.auth.signals import user_login_failed
 # from django.dispatch import receiver

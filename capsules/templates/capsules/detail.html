@@ -3,6 +3,8 @@
 
 <head>
   <title>{{ capsule.title }}</title>
+  <p>Logged in as: {{ request.user.username }}</p>
+  <p>Capsule owner: {{ capsule.owner.username }}</p>
 </head>
 
 <body>

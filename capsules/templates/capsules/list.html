@@ -8,6 +8,7 @@
 <body>
 
   <h1>My Capsules</h1>
+  <p>Logged in as: {{ request.user.username }}</p>
 
   <a href="{% url 'create' %}">New capsule</a>
 
@@ -19,6 +20,7 @@
   <ul>
     {% for capsule in capsules %}
     <li>
+      - Owner: {{ capsule.owner.username }}
       {% if capsule.is_unlocked %}
       <a href="{% url 'detail' capsule.id %}">{{ capsule.title }}</a>
       {% else %}

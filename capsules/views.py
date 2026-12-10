@@ -15,6 +15,11 @@ def capsule_list(request):
     q = request.GET.get('q')
 
     if q:
+        # FLAW 2: Injection; user input is directly inserted into the SQL query.
+        query = f"SELECT * FROM capsules_capsule WHERE owner_id = {request.user.id} AND title LIKE '%{q}%'"
+        capsules = Capsule.objects.raw(query)
+
+        # FIX 2: Use Django ORM to safely handle user input.
         capsules = capsules.filter(title__icontains=q)
 
     return render(request, 'capsules/list.html', {'capsules': capsules})

@@ -5,6 +5,10 @@ from .models import Capsule
 from .forms import CapsuleForm
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth import login
+# FIX 3: Initialize Fernet encryption
+import os
+from cryptography.fernet import Fernet
+# fernet = Fernet(os.environ["CAPSULE_KEY"])
 
 # Create your views here.
 
@@ -15,12 +19,12 @@ def capsule_list(request):
     q = request.GET.get('q')
 
     if q:
-        # FLAW 2: Injection; user input is directly inserted into the SQL query.
+        #FLAW 2: Injection; user input is directly inserted into the SQL query.
         query = f"SELECT * FROM capsules_capsule WHERE owner_id = {request.user.id} AND title LIKE '%{q}%'"
         capsules = Capsule.objects.raw(query)
 
         # FIX 2: Use Django ORM to safely handle user input.
-        capsules = capsules.filter(title__icontains=q)
+        # capsules = capsules.filter(title__icontains=q)
 
     return render(request, 'capsules/list.html', {'capsules': capsules})
 
@@ -32,6 +36,13 @@ def capsule_create(request):
         if form.is_valid():
             capsule = form.save(commit=False)
             capsule.owner = request.user
+
+            # FLAW 3: Cryptographic Failures (A02)
+            # The message is stored in plain text.
+
+            # FIX 3: Encrypt the message before saving.
+            # capsule.message = fernet.encrypt(capsule.message.encode()).decode()
+            
             capsule.save()
             return redirect('list')
     else:
@@ -49,6 +60,9 @@ def capsule_detail(request, capsule_id):
     #     Capsule, id=capsule_id, owner=request.user)
     # if not capsule.is_unlocked():
     #     return HttpResponseForbidden("This capsule is still locked.")
+
+    # FIX 3: Decrypt the message before displaying it.
+    # capsule.message = fernet.decrypt(capsule.message.encode()).decode()
 
     return render(request, 'capsules/detail.html', {'capsule': capsule})
 

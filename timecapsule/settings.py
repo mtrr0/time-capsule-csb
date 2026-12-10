@@ -130,3 +130,33 @@ DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 LOGIN_REDIRECT_URL = '/'
 LOGOUT_REDIRECT_URL = '/accounts/login/'
+
+# FIX 5: Security logging configuration.
+# LOGGING = {
+#     'version': 1,
+#     'disable_existing_loggers': False,
+#     'formatters': {
+#         'security_format': {
+#             'format': '{asctime} {levelname} {message}',
+#             'style': '{',
+#         },
+#     },
+#     'handlers': {
+#         'console': {
+#             'class': 'logging.StreamHandler',
+#             'formatter': 'security_format',
+#         },
+#         'file': {
+#             'class': 'logging.FileHandler',
+#             'filename': BASE_DIR / 'security.log',
+#             'formatter': 'security_format',
+#         },
+#     },
+#     'loggers': {
+#         'security': {
+#             'handlers': ['console', 'file'],
+#             'level': 'WARNING',
+#             'propagate': False,
+#         },
+#     },
+# }

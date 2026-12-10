@@ -79,3 +79,19 @@ def register(request):
         form = UserCreationForm()
 
     return render(request, 'registration/register.html', {'form': form})
+
+
+# FLAW 5: Security Logging and Monitoring Failures; failed login attempts are not explicitly logged.
+
+# FIX 5: Record failed login attempts.
+# import logging
+# from django.contrib.auth.signals import user_login_failed
+# from django.dispatch import receiver
+
+# logger = logging.getLogger('security')
+
+# @receiver(user_login_failed)
+# def log_failed_login(sender, credentials, request, **kwargs):
+#     username = credentials.get('username')
+#     ip = request.META.get('REMOTE_ADDR') if request else 'unknown'
+#     logger.warning("Failed login attempt for '%s' from %s", username, ip)
